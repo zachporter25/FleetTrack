@@ -1,0 +1,101 @@
+
+{% extends "base.html" %}
+
+{% block title %}Archived Aircraft | Delta{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Archived Aircraft</h2>
+            <p class="text-muted mb-0">Manage previously archived fleet aircraft</p>
+        </div>
+
+        <span class="badge bg-secondary">{{ aircraft|length }} Archived</span>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Archived Aircraft</h6>
+                    <h2 class="fw-bold text-secondary mb-0">{{ aircraft|length }}</h2>
+                    <small class="text-muted">Not currently in active fleet</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Archived Aircraft Records</h5>
+            <span class="text-muted small">Fleet Archive</span>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Aircraft ID</th>
+                            <th>Model</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for aircraft_item in aircraft %}
+                            <tr>
+                                <td class="fw-bold">{{ aircraft_item.id }}</td>
+                                <td>{{ aircraft_item.model }}</td>
+
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        Archived
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('restore_aircraft', aircraft_id=aircraft_item.id) }}"
+                                        onsubmit="return confirm('Are you sure you want to restore aircraft {{ aircraft_item.id }}?');"
+                                    >
+                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                            Restore Aircraft
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <h6>No Archived Aircraft</h6>
+                                    <p class="mb-0">All aircraft are currently outside the archive.</p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

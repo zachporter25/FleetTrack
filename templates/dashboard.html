@@ -1,0 +1,196 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Delta{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Dashboard</h2>
+            <p class="text-muted mb-0">Aircraft Maintenance Management System</p>
+        </div>
+
+        <div class="text-end">
+            <span class="badge bg-primary">Fleet Operations</span>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="text-muted mb-2">Total Aircraft</h6>
+                        <span class="text-primary fs-4">✈</span>
+                    </div>
+                    <h2 class="fw-bold mb-0">{{ total_aircraft }}</h2>
+                    <small class="text-muted">Registered aircraft</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="text-muted mb-2">Available Aircraft</h6>
+                        <span class="text-success fs-4">✓</span>
+                    </div>
+                    <h2 class="fw-bold text-success mb-0">{{ available_aircraft }}</h2>
+                    <small class="text-muted">Ready for operation</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="text-muted mb-2">In Maintenance</h6>
+                        <span class="text-warning fs-4">⚙</span>
+                    </div>
+                    <h2 class="fw-bold text-warning mb-0">{{ aircraft_in_maintenance }}</h2>
+                    <small class="text-muted">Currently undergoing maintenance</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1">Fleet Availability</h5>
+                    <small class="text-muted">Current aircraft operational status</small>
+                </div>
+
+                <h4 class="fw-bold text-primary mb-0">
+                    {{ ((available_aircraft / total_aircraft) * 100)|round|int if total_aircraft > 0 else 0 }}%
+                </h4>
+            </div>
+
+            <div class="progress" style="height: 12px;">
+                <div
+                    class="progress-bar bg-success"
+                    role="progressbar"
+                    style="width: {{ (available_aircraft / total_aircraft * 100) if total_aircraft > 0 else 0 }}%"
+                ></div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-2">
+                <small class="text-success">
+                    {{ available_aircraft }} Available
+                </small>
+
+                <small class="text-warning">
+                    {{ aircraft_in_maintenance }} In Maintenance
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Aircraft Fleet Overview</h5>
+            <a href="{{ url_for('aircraft_page') }}" class="btn btn-sm btn-outline-primary">
+                View Fleet
+            </a>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Aircraft ID</th>
+                            <th>Model</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for aircraft_item in aircraft %}
+                            <tr>
+                                <td class="fw-bold">{{ aircraft_item.id }}</td>
+                                <td>{{ aircraft_item.model }}</td>
+                                <td>
+                                    {% if aircraft_item.status == "Available" %}
+                                        <span class="badge bg-success">Available</span>
+                                    {% elif aircraft_item.status == "In Maintenance" %}
+                                        <span class="badge bg-warning text-dark">In Maintenance</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ aircraft_item.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">
+                                    No aircraft registered.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Recent Maintenance Activity</h5>
+
+            <a href="{{ url_for('maintenance_page') }}" class="btn btn-sm btn-outline-primary">
+                View All
+            </a>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Record ID</th>
+                            <th>Aircraft</th>
+                            <th>Description</th>
+                            <th>Date Started</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in recent_records %}
+                            <tr>
+                                <td class="fw-bold">{{ record.record_id }}</td>
+                                <td>{{ record.aircraft_id }}</td>
+                                <td>{{ record.description }}</td>
+                                <td>{{ record.started_at.strftime("%Y-%m-%d") }}</td>
+                                <td>
+                                    {% if record.status == "Completed" %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">In Progress</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">
+                                    No maintenance activity found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

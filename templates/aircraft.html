@@ -1,0 +1,136 @@
+
+{% extends "base.html" %}
+
+{% block title %}Aircraft Fleet | Delta{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Aircraft Fleet</h2>
+        <span class="badge bg-primary">{{ aircraft|length }} Aircraft</span>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if g.staff.role == "Manager" %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Register Aircraft</h5>
+            </div>
+
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_aircraft') }}">
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label">Aircraft ID</label>
+                            <input
+                                type="text"
+                                name="aircraft_id"
+                                class="form-control"
+                                placeholder="Example: A001"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label">Aircraft Model</label>
+                            <input
+                                type="text"
+                                name="model"
+                                class="form-control"
+                                placeholder="Example: Boeing 737"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                Register Aircraft
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Fleet Overview</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Aircraft ID</th>
+                            <th>Model</th>
+                            <th>Status</th>
+
+                            {% if g.staff.role == "Manager" %}
+                                <th>Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for aircraft in aircraft %}
+                            <tr>
+                                <td class="fw-bold">{{ aircraft.id }}</td>
+                                <td>{{ aircraft.model }}</td>
+
+                                <td>
+                                    {% if aircraft.status == "Available" %}
+                                        <span class="badge bg-success">Available</span>
+                                    {% elif aircraft.status == "In Maintenance" %}
+                                        <span class="badge bg-warning text-dark">In Maintenance</span>
+                                    {% elif aircraft.status == "Archived" %}
+                                        <span class="badge bg-secondary">Archived</span>
+                                    {% endif %}
+                                </td>
+
+                                {% if g.staff.role == "Manager" %}
+                                    <td>
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('archive_aircraft', aircraft_id=aircraft.id) }}"
+                                            onsubmit="return confirm('Are you sure you want to archive this aircraft?');"
+                                        >
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                Archive
+                                            </button>
+                                        </form>
+                                    </td>
+                                {% endif %}
+                            </tr>
+
+                        {% else %}
+                            <tr>
+                                <td colspan="{{ 4 if g.staff.role == 'Manager' else 3 }}" class="text-center text-muted">
+                                    No aircraft registered.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

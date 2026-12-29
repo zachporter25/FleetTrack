@@ -1,0 +1,113 @@
+
+body {
+    background-color: #f4f6f9;
+    font-family: Arial, sans-serif;
+    color: #263445;
+    margin: 0;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 16.666667%;
+    min-height: 100vh;
+    background-color: #172334;
+    padding: 25px 15px;
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+.sidebar h3 {
+    color: white;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.sidebar a {
+    display: block;
+    color: #b7c4d3;
+    text-decoration: none;
+    padding: 12px 15px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background-color: #30445f;
+    color: white;
+}
+
+.main-content {
+    margin-left: 16.666667%;
+    width: 83.333333%;
+    padding: 30px;
+}
+
+.card {
+    border-radius: 10px;
+}
+
+.card-header {
+    background-color: white;
+    padding: 16px 20px;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.table th {
+    color: #526174;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+.table td {
+    padding: 14px 10px;
+}
+
+.btn {
+    border-radius: 6px;
+}
+
+.form-control,
+.form-select {
+    border-radius: 6px;
+}
+
+.badge {
+    padding: 7px 10px;
+    font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        min-height: auto;
+        padding: 15px;
+    }
+
+    .sidebar h3 {
+        margin-bottom: 15px;
+    }
+
+    .sidebar a {
+        display: inline-block;
+        margin: 3px;
+    }
+
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 15px;
+    }
+
+    .table {
+        min-width: 650px;
+    }
+}

@@ -1,0 +1,210 @@
+
+{% extends "base.html" %}
+
+{% block title %}Maintenance | Delta{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Maintenance Management</h2>
+        <span class="badge bg-primary">{{ records|length }} Records</span>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Record Maintenance</h5>
+        </div>
+
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('add_maintenance') }}">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Aircraft</label>
+                        <select name="aircraft_id" class="form-select" required>
+                            <option value="">Select Aircraft</option>
+                            {% for aircraft_item in aircraft %}
+                                {% if aircraft_item.status != "Archived" %}
+                                    <option value="{{ aircraft_item.id }}">
+                                        {{ aircraft_item.id }} - {{ aircraft_item.model }}
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Description</label>
+                        <input
+                            type="text"
+                            name="description"
+                            class="form-control"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Estimated Completion</label>
+                        <input
+                            type="date"
+                            name="estimated_completion"
+                            class="form-control"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            Add
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Maintenance Records</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="GET" action="{{ url_for('maintenance_page') }}" class="mb-3">
+                <div class="row g-2">
+
+                    <div class="col-md-3">
+                        <input
+                            type="text"
+                            name="aircraft_id"
+                            class="form-control"
+                            placeholder="Search by Aircraft ID"
+                            value="{{ request.args.get('aircraft_id', '') }}"
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <select name="sort_by" class="form-select">
+                            <option value="date" {% if sort_by == "date" %}selected{% endif %}>Date Started</option>
+                            <option value="record_id" {% if sort_by == "record_id" %}selected{% endif %}>Record ID</option>
+                            <option value="aircraft_id" {% if sort_by == "aircraft_id" %}selected{% endif %}>Aircraft ID</option>
+                            <option value="estimated_completion" {% if sort_by == "estimated_completion" %}selected{% endif %}>Estimated Completion</option>
+                            <option value="status" {% if sort_by == "status" %}selected{% endif %}>Status</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <select name="order" class="form-select">
+                            <option value="desc" {% if order == "desc" %}selected{% endif %}>Descending</option>
+                            <option value="asc" {% if order == "asc" %}selected{% endif %}>Ascending</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            Apply
+                        </button>
+                    </div>
+
+                    <div class="col-md-2">
+                        <a
+                            href="{{ url_for('maintenance_page') }}"
+                            class="btn btn-outline-secondary w-100"
+                        >
+                            Clear
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Record ID</th>
+                            <th>Aircraft</th>
+                            <th>Description</th>
+                            <th>Started</th>
+                            <th>Estimated Completion</th>
+                            <th>Status</th>
+
+                            {% if g.staff.role == "Manager" %}
+                                <th>Authorized By</th>
+                            {% endif %}
+
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in records %}
+                            <tr>
+                                <td class="fw-bold">{{ record.record_id }}</td>
+                                <td>{{ record.aircraft_id }}</td>
+                                <td>{{ record.description }}</td>
+                                <td>{{ record.started_at.strftime("%Y-%m-%d") }}</td>
+                                <td>{{ record.estimated_completion }}</td>
+
+                                <td>
+                                    {% if record.status == "Completed" %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">In Progress</span>
+                                    {% endif %}
+                                </td>
+
+                                {% if g.staff.role == "Manager" %}
+                                    <td>
+                                        {{ record.authorized_by if record.authorized_by else "—" }}
+                                    </td>
+                                {% endif %}
+
+                                <td>
+                                    {% if record.status == "In Progress" %}
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('complete_maintenance', record_id=record.record_id) }}"
+                                            onsubmit="return confirm('Mark this maintenance record as completed?');"
+                                        >
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                Complete
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-muted">Completed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                        {% else %}
+                            <tr>
+                                <td colspan="{{ 8 if g.staff.role == 'Manager' else 7 }}" class="text-center text-muted">
+                                    No maintenance records found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

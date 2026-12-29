@@ -1,0 +1,12 @@
+[
+    {
+        "aircraft_id": "EGH",
+        "model": "boeing747",
+        "status": "In Maintenance"
+    },
+    {
+        "aircraft_id": "ZSP",
+        "model": "boeing737",
+        "status": "Available"
+    }
+]
