@@ -123,6 +123,26 @@ http://127.0.0.1:5000
 
 FleetTrack uses JSON files to store aircraft and maintenance information. Staff account data is stored separately and should not be published in the repository.
 
+## Demo Access
+
+FleetTrack includes two demo accounts to demonstrate role-based access control.
+
+| Role | Name | Username | Password |
+|---|---|---|---|
+| Manager | John Smith | jsmith | password123 |
+| Technician | Jane Brown | jbrown | password456 |
+
+### Manager Access
+- Full system access.
+- Manage aircraft and maintenance records.
+- Register and manage staff.
+- Archive and restore aircraft.
+
+### Technician Access
+- View aircraft and fleet information.
+- Create and complete maintenance records.
+- View and search maintenance history.
+  
 ## Project Purpose
 
 FleetTrack was developed to demonstrate object-oriented programming, Python application development, data persistence using JSON, web development with Flask, and role-based access control.
