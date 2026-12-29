@@ -142,7 +142,7 @@ FleetTrack includes two demo accounts to demonstrate role-based access control.
 - View aircraft and fleet information.
 - Create and complete maintenance records.
 - View and search maintenance history.
-- 
+  
 ## Project Purpose
 
 FleetTrack was developed to demonstrate object-oriented programming, Python application development, data persistence using JSON, web development with Flask, and role-based access control.
