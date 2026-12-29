@@ -20,7 +20,7 @@ from staff_manager import StaffManager
 from staff import Staff
 
 app = Flask(__name__)
-app.secret_key = "delta-local-development-key"
+app.secret_key = "fleettrack-local-development-key"
 
 fleet_manager = FleetManager()
 fleet_manager.load_aircraft()
